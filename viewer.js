@@ -1,4 +1,6 @@
 // Display public Rustdoc content with scripts disabled; the outer app owns navigation.
+class DocsFetchError extends Error {}
+
 class DocsViewer {
  constructor(frame, onNavigate, onError){
   this.frame=frame;this.onNavigate=onNavigate;this.onError=onError;
@@ -17,7 +19,7 @@ class DocsViewer {
    response=await fetch(url.href,{credentials:'omit',cache:'no-store',signal});
   }catch(error){
    if(signal?.aborted)throw error;
-   throw Error('Could not fetch this page. Use "Open official page" to view it on Rustdoc.');
+   throw new DocsFetchError('Direct preview: navigation inside this page does not update the version selector.');
   }
   if(!response.ok)throw Error(`HTTP ${response.status}`);
   if(new URL(response.url).origin!==DocsViewer.origin)throw Error('Unexpected documentation origin');
@@ -58,7 +60,7 @@ class DocsViewer {
    const page='<!doctype html>'+doc.documentElement.outerHTML;
    // Load in an invisible buffer, including styles, before replacing the visible page.
    const next=this.frame.cloneNode(false);
-   next.removeAttribute('id');next.removeAttribute('srcdoc');next.classList.add('staging');next.setAttribute('aria-hidden','true');
+   next.removeAttribute('id');next.removeAttribute('src');next.removeAttribute('srcdoc');next.classList.add('staging');next.setAttribute('aria-hidden','true');
    this.staging=next;
    next.onload=()=>{
     if(serial!==this.serial||this.staging!==next)return;
@@ -73,7 +75,15 @@ class DocsViewer {
    next.srcdoc=page;this.frame.parentElement.insertBefore(next,this.indicator);
   }catch(error){
    if(serial!==this.serial||error.name==='AbortError')return;
-   this.pending=null;this.loaded=null;this.staging?.remove();this.staging=null;this.indicator.hidden=true;this.frame.srcdoc='<!doctype html><meta charset="utf-8"><style>body{background:#242424;color:#eee;font:16px system-ui;padding:24px}</style><h2>Documentation unavailable</h2><p>Try another version or open the official page.</p>';
+   this.pending=null;this.loaded=null;this.staging?.remove();this.staging=null;this.indicator.hidden=true;
+   if(error instanceof DocsFetchError&&url.origin===DocsViewer.origin){
+    this.frame.src=url.href;
+    this.frame.removeAttribute('srcdoc');
+    this.onError(error.message,true);
+    return;
+   }
+   this.frame.removeAttribute('src');
+   this.frame.srcdoc='<!doctype html><meta charset="utf-8"><style>body{background:#242424;color:#eee;font:16px system-ui;padding:24px}</style><h2>Documentation unavailable</h2><p>Try another version or open the official page.</p>';
    this.onError(error.message);
   }
  }

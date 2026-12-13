@@ -5,7 +5,7 @@ const channels=['stable','beta','nightly'];
 let releases=[...RUST_VERSIONS], current=RUST_VERSIONS[0], path='std/index.html', latest=RUST_VERSIONS[0], userChanged=false;
 const viewer=new DocsViewer(frame,url=>{
  try{parse(url);navigate(url);return true}catch{return false}
-},error=>$('error').textContent=`Unable to load ${current}: ${error}`);
+},(error,isDirectPreview)=>$('error').textContent=isDirectPreview?error:`Unable to load ${current}: ${error}`);
 function options(){
  const values=[...new Set([...channels,...releases,current])];
  version.replaceChildren(...values.map(v=>new Option(v==='stable'?'stable (latest)':v,v)));
