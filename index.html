@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Docs Version Switcher</title><meta name="description" content="Browse and compare Rust standard library documentation across stable, beta, nightly, and historical versions. Switch versions without losing the current page or method."><link rel="canonical" href="https://atynagano.github.io/rust-docs-version-switcher/"><link rel="icon" type="image/png" sizes="96x96" href="favicon.png"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="ribbon">
+  <select id="version" aria-label="Rust version" title="Rust version"></select>
+  <nav aria-label="Libraries"><button data-path="std/index.html">std</button><button data-path="core/index.html">core</button><button data-path="alloc/index.html">alloc</button></nav>
+  <form id="address" class="address"><input id="path" aria-label="Documentation URL or path" spellcheck="false" autocomplete="off" placeholder="Documentation URL or path"><button id="apply" type="submit">Go</button></form>
+  <a id="open" target="_blank" rel="noopener">Open official page</a>
+  <div class="ribbon-meta">
+    <span id="version-status" class="status" role="status" title="Loading release list">Loading versions…</span>
+  </div>
+</header>
+<div class="viewer">
+  <iframe id="frame" title="Rust documentation" referrerpolicy="no-referrer" sandbox="allow-same-origin"></iframe>
+  <div id="loading" role="status" hidden>Loading…</div>
+  <div id="error" role="alert"></div>
+</div>
+<script src="versions.js"></script><script src="viewer.js"></script><script src="app.js"></script></body></html>
